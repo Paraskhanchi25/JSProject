@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TradeSphere — A professional virtual stock trading simulator with live market simulation, portfolio analytics, and AI-powered trading assistant.">
+    <title>TradeSphere — Virtual Stock Trading Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- ====== LOADING SCREEN ====== -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">TradeSphere</span>
+            </div>
+            <div class="loader-bar"><div class="loader-progress"></div></div>
+            <p class="loader-status">Initializing market data...</p>
+        </div>
+    </div>
+
+    <!-- ====== AUTH SCREEN ====== -->
+    <div id="authScreen" class="auth-screen hidden">
+        <div class="auth-bg-effects">
+            <div class="auth-orb auth-orb-1"></div>
+            <div class="auth-orb auth-orb-2"></div>
+            <div class="auth-orb auth-orb-3"></div>
+        </div>
+        <div class="auth-container">
+            <div class="auth-header">
+                <span class="logo-icon large">◈</span>
+                <h1>TradeSphere</h1>
+                <p>Virtual Stock Trading Simulator</p>
+            </div>
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form">
+                <h2>Welcome Back</h2>
+                <div class="input-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="trader@example.com" required>
+                    <span class="input-icon">✉</span>
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    <span class="input-icon pass-toggle" id="loginPassToggle">👁</span>
+                </div>
+                <div class="auth-options">
+                    <label class="checkbox-label"><input type="checkbox" id="rememberMe" checked> Remember me</label>
+                </div>
+                <button type="submit" class="btn-primary btn-auth">Sign In <span class="btn-arrow">→</span></button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign Up</a></p>
+            </form>
+            <!-- Signup Form -->
+            <form id="signupForm" class="auth-form hidden">
+                <h2>Create Account</h2>
+                <div class="input-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" placeholder="John Doe" required>
+                    <span class="input-icon">👤</span>
+                </div>
+                <div class="input-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" placeholder="trader@example.com" required>
+                    <span class="input-icon">✉</span>
+                </div>
+                <div class="input-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" placeholder="Min 8 characters" required minlength="8">
+                    <span class="input-icon pass-toggle" id="signupPassToggle">👁</span>
+                </div>
+                <div id="passwordStrength" class="password-strength">
+                    <div class="strength-bar"><div class="strength-fill"></div></div>
+                    <span class="strength-label">Password strength</span>
+                </div>
+                <button type="submit" class="btn-primary btn-auth">Create Account <span class="btn-arrow">→</span></button>
+                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Sign In</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== MAIN APP ====== -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">TradeSphere</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard" id="navDashboard"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></a>
+                <a href="#" class="nav-item" data-page="market" id="navMarket"><span class="nav-icon">📈</span><span class="nav-label">Market</span></a>
+                <a href="#" class="nav-item" data-page="portfolio" id="navPortfolio"><span class="nav-icon">💼</span><span class="nav-label">Portfolio</span></a>
+                <a href="#" class="nav-item" data-page="watchlist" id="navWatchlist"><span class="nav-icon">⭐</span><span class="nav-label">Watchlist</span></a>
+                <a href="#" class="nav-item" data-page="history" id="navHistory"><span class="nav-icon">📋</span><span class="nav-label">History</span></a>
+                <a href="#" class="nav-item" data-page="leaderboard" id="navLeaderboard"><span class="nav-icon">🏆</span><span class="nav-label">Leaderboard</span></a>
+                <a href="#" class="nav-item" data-page="achievements" id="navAchievements"><span class="nav-icon">🎖️</span><span class="nav-label">Achievements</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="theme-toggle" title="Toggle Theme"><span class="theme-icon">🌙</span></button>
+                <button id="logoutBtn" class="logout-btn" title="Logout"><span>🚪</span> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button id="menuToggle" class="menu-toggle">☰</button>
+                <div class="market-status-bar">
+                    <div class="market-indicator" id="marketIndicator">
+                        <span class="market-dot"></span>
+                        <span id="marketStatusText">Market Open</span>
+                    </div>
+                    <div class="top-ticker" id="topTicker"></div>
+                </div>
+                <div class="top-bar-right">
+                    <div class="search-box">
+                        <input type="text" id="stockSearch" placeholder="Search stocks... ( / )">
+                        <div id="searchResults" class="search-results hidden"></div>
+                    </div>
+                    <div class="live-clock" id="liveClock"></div>
+                    <div class="user-profile" id="userProfile">
+                        <div class="user-avatar" id="userAvatar">T</div>
+                        <span class="user-name" id="userName">Trader</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- News Ticker -->
+            <div class="news-ticker">
+                <div class="ticker-label"><span class="ticker-dot"></span> LIVE</div>
+                <div class="ticker-track"><div class="ticker-content" id="newsTicker"></div></div>
+            </div>
+
+            <!-- Pages Container -->
+            <div class="pages-container">
+                <!-- Dashboard Page -->
+                <section id="pageDashboard" class="page active">
+                    <div class="page-header">
+                        <h1>Dashboard</h1>
+                        <div class="wallet-display">
+                            <span class="wallet-label">Balance</span>
+                            <span class="wallet-amount" id="walletBalance">$100,000.00</span>
+                        </div>
+                    </div>
+                    <!-- Stats Cards -->
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card" id="statBalance">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-info"><span class="stat-label">Wallet Balance</span><span class="stat-value" id="statBalanceVal">$100,000.00</span></div>
+                            <div class="stat-sparkline" id="sparkBalance"></div>
+                        </div>
+                        <div class="stat-card" id="statInvested">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info"><span class="stat-label">Total Invested</span><span class="stat-value" id="statInvestedVal">$0.00</span></div>
+                            <div class="stat-sparkline" id="sparkInvested"></div>
+                        </div>
+                        <div class="stat-card" id="statPnl">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-info"><span class="stat-label">Total P&L</span><span class="stat-value" id="statPnlVal">$0.00</span></div>
+                            <div class="stat-sparkline" id="sparkPnl"></div>
+                        </div>
+                        <div class="stat-card" id="statTrades">
+                            <div class="stat-icon">⚡</div>
+                            <div class="stat-info"><span class="stat-label">Total Trades</span><span class="stat-value" id="statTradesVal">0</span></div>
+                            <div class="stat-sparkline" id="sparkTrades"></div>
+                        </div>
+                    </div>
+                    <!-- Charts Row -->
+                    <div class="charts-row">
+                        <div class="chart-card large">
+                            <div class="chart-header">
+                                <h3>Portfolio Growth</h3>
+                                <div class="chart-actions">
+                                    <button class="chart-period active" data-period="1D">1D</button>
+                                    <button class="chart-period" data-period="1W">1W</button>
+                                    <button class="chart-period" data-period="1M">1M</button>
+                                </div>
+                            </div>
+                            <canvas id="portfolioChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header"><h3>Sector Allocation</h3></div>
+                            <canvas id="sectorChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Market Movers & Sentiment -->
+                    <div class="dashboard-row">
+                        <div class="panel-card">
+                            <h3>🔥 Top Movers</h3>
+                            <div id="topMovers" class="movers-list"></div>
+                        </div>
+                        <div class="panel-card">
+                            <h3>📉 Biggest Losers</h3>
+                            <div id="topLosers" class="movers-list"></div>
+                        </div>
+                        <div class="panel-card">
+                            <h3>🌡️ Market Sentiment</h3>
+                            <div id="sentimentMeter" class="sentiment-meter">
+                                <div class="sentiment-gauge"><div class="sentiment-needle" id="sentimentNeedle"></div></div>
+                                <div class="sentiment-labels"><span>Bearish</span><span>Neutral</span><span>Bullish</span></div>
+                                <div class="sentiment-value" id="sentimentValue">Neutral</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Daily Challenge -->
+                    <div class="challenge-card" id="dailyChallenge">
+                        <div class="challenge-header"><span class="challenge-icon">🎯</span><h3>Daily Challenge</h3><span class="challenge-reward" id="challengeReward">+200 XP</span></div>
+                        <p id="challengeDesc">Loading challenge...</p>
+                        <div class="challenge-progress"><div class="challenge-bar" id="challengeBar"></div></div>
+                        <span class="challenge-status" id="challengeStatus">0/3 completed</span>
+                    </div>
+                </section>
+
+                <!-- Market Page -->
+                <section id="pageMarket" class="page">
+                    <div class="page-header"><h1>Live Market</h1>
+                        <div class="market-controls">
+                            <select id="sectorFilter"><option value="all">All Sectors</option><option value="Technology">Technology</option><option value="Finance">Finance</option><option value="Consumer">Consumer</option><option value="Entertainment">Entertainment</option><option value="Automotive">Automotive</option><option value="Industrial">Industrial</option></select>
+                            <select id="sortFilter"><option value="default">Default</option><option value="price-asc">Price ↑</option><option value="price-desc">Price ↓</option><option value="change-asc">Change ↑</option><option value="change-desc">Change ↓</option><option value="volume">Volume</option></select>
+                        </div>
+                    </div>
+                    <div class="market-grid" id="marketGrid"></div>
+                </section>
+
+                <!-- Portfolio Page -->
+                <section id="pagePortfolio" class="page">
+                    <div class="page-header"><h1>Portfolio</h1></div>
+                    <div class="portfolio-summary" id="portfolioSummary">
+                        <div class="portfolio-stat"><span class="ps-label">Total Investment</span><span class="ps-value" id="totalInvestment">$0.00</span></div>
+                        <div class="portfolio-stat"><span class="ps-label">Current Value</span><span class="ps-value" id="currentValue">$0.00</span></div>
+                        <div class="portfolio-stat"><span class="ps-label">Net P&L</span><span class="ps-value" id="netPnl">$0.00</span></div>
+                        <div class="portfolio-stat"><span class="ps-label">Returns</span><span class="ps-value" id="totalReturns">0.00%</span></div>
+                    </div>
+                    <div class="portfolio-charts-row">
+                        <div class="chart-card"><div class="chart-header"><h3>Holdings Heatmap</h3></div><div id="heatmapContainer" class="heatmap-container"></div></div>
+                        <div class="chart-card"><div class="chart-header"><h3>Portfolio Breakdown</h3></div><canvas id="holdingsChart"></canvas></div>
+                    </div>
+                    <div class="holdings-table-container">
+                        <h3>Holdings</h3>
+                        <div class="table-responsive">
+                            <table class="holdings-table" id="holdingsTable">
+                                <thead><tr><th>Stock</th><th>Qty</th><th>Avg Price</th><th>Current</th><th>Invested</th><th>Current Val</th><th>P&L</th><th>Return</th><th>Actions</th></tr></thead>
+                                <tbody id="holdingsBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="emptyPortfolio" class="empty-state"><span class="empty-icon">📭</span><h3>No Holdings Yet</h3><p>Start trading to build your portfolio!</p></div>
+                    </div>
+                </section>
+
+                <!-- Watchlist Page -->
+                <section id="pageWatchlist" class="page">
+                    <div class="page-header"><h1>Watchlist</h1></div>
+                    <div class="watchlist-grid" id="watchlistGrid"></div>
+                    <div id="emptyWatchlist" class="empty-state"><span class="empty-icon">⭐</span><h3>Watchlist Empty</h3><p>Add stocks from the market page to track them here.</p></div>
+                </section>
+
+                <!-- History Page -->
+                <section id="pageHistory" class="page">
+                    <div class="page-header"><h1>Transaction History</h1>
+                        <div class="history-controls">
+                            <select id="historyFilter"><option value="all">All Trades</option><option value="buy">Buy Only</option><option value="sell">Sell Only</option></select>
+                            <select id="historySort"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="profit-desc">Highest Profit</option><option value="profit-asc">Highest Loss</option></select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="history-table" id="historyTable">
+                            <thead><tr><th>Date/Time</th><th>Type</th><th>Stock</th><th>Qty</th><th>Price</th><th>Total</th><th>P&L</th></tr></thead>
+                            <tbody id="historyBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyHistory" class="empty-state"><span class="empty-icon">📋</span><h3>No Transactions</h3><p>Your trading history will appear here.</p></div>
+                </section>
+
+                <!-- Leaderboard Page -->
+                <section id="pageLeaderboard" class="page">
+                    <div class="page-header"><h1>Leaderboard</h1></div>
+                    <div class="leaderboard-podium" id="leaderboardPodium"></div>
+                    <div class="leaderboard-list" id="leaderboardList"></div>
+                </section>
+
+                <!-- Achievements Page -->
+                <section id="pageAchievements" class="page">
+                    <div class="page-header"><h1>Achievements</h1>
+                        <div class="xp-display"><span class="xp-label">Level:</span><span class="xp-level" id="userLevel">Beginner</span><span class="xp-points" id="userXP">0 XP</span></div>
+                    </div>
+                    <div class="achievements-grid" id="achievementsGrid"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- AI Chat Assistant -->
+        <div id="aiChatBtn" class="ai-chat-btn" title="AI Trading Assistant">🤖</div>
+        <div id="aiChatPanel" class="ai-chat-panel hidden">
+            <div class="ai-chat-header">
+                <div class="ai-header-info"><span class="ai-avatar">🤖</span><div><h4>TradeSphere AI</h4><span class="ai-status">Online</span></div></div>
+                <button id="aiChatClose" class="ai-close">✕</button>
+            </div>
+            <div class="ai-chat-messages" id="aiMessages"></div>
+            <div class="ai-chat-input">
+                <input type="text" id="aiInput" placeholder="Ask about stocks, strategy...">
+                <button id="aiSend" class="ai-send-btn">➤</button>
+            </div>
+        </div>
+
+        <!-- Stock Detail Modal -->
+        <div id="stockModal" class="modal hidden">
+            <div class="modal-overlay" id="modalOverlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-stock-info"><h2 id="modalSymbol"></h2><span id="modalName"></span></div>
+                    <button class="modal-close" id="modalClose">✕</button>
+                </div>
+                <div class="modal-price-section">
+                    <span class="modal-price" id="modalPrice"></span>
+                    <span class="modal-change" id="modalChange"></span>
+                </div>
+                <div class="modal-chart-container"><canvas id="modalChart"></canvas></div>
+                <div class="modal-stats" id="modalStats"></div>
+                <div class="modal-trade">
+                    <div class="trade-tabs">
+                        <button class="trade-tab active" data-action="buy" id="buyTab">Buy</button>
+                        <button class="trade-tab" data-action="sell" id="sellTab">Sell</button>
+                    </div>
+                    <div class="trade-form">
+                        <div class="input-group"><label>Quantity</label><input type="number" id="tradeQty" min="1" value="1" placeholder="Enter quantity"></div>
+                        <div class="trade-summary">
+                            <div class="trade-row"><span>Price per share</span><span id="tradePrice">$0.00</span></div>
+                            <div class="trade-row"><span>Quantity</span><span id="tradeQtyDisplay">1</span></div>
+                            <div class="trade-row total"><span>Total</span><span id="tradeTotal">$0.00</span></div>
+                            <div class="trade-row"><span>Available Balance</span><span id="tradeBalance">$0.00</span></div>
+                        </div>
+                        <button id="executeTrade" class="btn-primary btn-trade">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- Keyboard Shortcuts Modal -->
+        <div id="shortcutsModal" class="modal hidden">
+            <div class="modal-overlay" id="shortcutsOverlay"></div>
+            <div class="modal-content shortcuts-content">
+                <div class="modal-header"><h2>⌨️ Keyboard Shortcuts</h2><button class="modal-close" id="shortcutsClose">✕</button></div>
+                <div class="shortcuts-list" id="shortcutsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="utils.js"></script>
+    <script src="charts.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
